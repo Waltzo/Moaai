@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "모아 · AI 단톡방",
+  "description": "Claude, Gemini, ChatGPT를 백그라운드 웹으로 연결해 텔레그램 단체 채팅방처럼 함께 대화하는 개인용 확장 프로그램",
+  "version": "0.3.0",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "clipboardWrite",
+    "scripting",
+    "tabs",
+    "tabGroups"
+  ],
+  "action": {
+    "default_title": "모아 AI 단톡방 열기"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*"
+  ]
+}

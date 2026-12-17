@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모아 · AI 단톡방</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="10" fill="#193e36"/>
+            <circle cx="11" cy="12" r="4" fill="#d97757"/>
+            <circle cx="21" cy="12" r="4" fill="#60a5fa"/>
+            <circle cx="16" cy="21" r="4" fill="#34d399"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>모아 단톡방</h1>
+          <select id="roomSelect" aria-label="채팅방 선택"></select>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="newRoomBtn" class="icon-btn" title="새 채팅방 만들기 (백그라운드 3개 웹 새 대화로 초기화)">＋ 새 방</button>
+        <button type="button" id="openTabBtn" class="icon-btn" title="넓은 일반 웹페이지 탭으로 열기">⤢ 전체 탭</button>
+      </div>
+    </header>
+
+    <section class="status-bar" aria-label="백그라운드 AI 웹 연결 상태">
+      <div id="aiPills" class="ai-pills"></div>
+      <div class="status-controls">
+        <button type="button" id="connectBtn" class="connect-btn" title="Claude, Gemini, ChatGPT 3개 웹을 백그라운드 탭 그룹으로 열고 상태를 확인합니다">3개 웹 연결</button>
+        <button type="button" id="refreshBtn" class="mini-btn" title="로그인 및 준비 상태 다시 확인" aria-label="상태 새로고침">↻</button>
+      </div>
+    </section>
+
+    <main id="timeline" class="timeline" aria-live="polite">
+      <div id="welcome" class="welcome-card">
+        <h2>Claude · Gemini · ChatGPT 단톡방</h2>
+        <p class="welcome-desc">3개 AI 웹사이트를 백그라운드에 띄워두고, 한 채팅방에서 동시에 대화하거나 서로의 답변을 보며 토론합니다.</p>
+        <ol class="welcome-steps">
+          <li>위 <b>3개 웹 연결</b>을 눌러 백그라운드 탭을 엽니다.</li>
+          <li><b>로그인 필요</b>로 뜨는 AI 칩만 눌러 로그인합니다.</li>
+          <li>아래에 질문을 보내거나 <code>@claude</code>, <code>@gemini</code>, <code>@gpt</code>로 호출하세요.</li>
+        </ol>
+        <div class="sample-prompts" id="samplePrompts">
+          <button type="button" class="sample-btn" data-prompt="이번 주말 서울 근교 당일치기 코스 1곳씩만 추천해 줘.">주말 당일치기 추천</button>
+          <button type="button" class="sample-btn" data-prompt="1인 사이드 프로젝트 기술 스택 추천과 이유를 짧게 말해 줘.">사이드 프로젝트 스택 토론</button>
+          <button type="button" class="sample-btn" data-prompt="@claude @gpt 지금 바로 시작할 수 있는 생산성 습관 1개씩만 제안해 줘.">@멘션 테스트</button>
+        </div>
+        <p class="tos-note">참고: 개인용 브라우저 자동화 도구입니다. 각 서비스의 이용약관과 계정 정책을 확인한 뒤 사용하세요.</p>
+      </div>
+      <div id="messageList" class="message-list"></div>
+    </main>
+
+    <button type="button" id="scrollBottomBtn" class="scroll-bottom" hidden aria-label="맨 아래로 이동">↓</button>
+
+    <section class="toolbar" aria-label="단체방 빠른 기능">
+      <button type="button" id="shareToggle" class="tool-pill active" aria-pressed="true" title="켜두면 각 AI에게 다른 AI의 직전 발언을 자동 공유합니다">🔗 발언 공유 ON</button>
+      <button type="button" id="discussBtn" class="tool-pill" title="활성 AI들이 방금 나온 서로의 답변을 보고 동시에 반응합니다">💬 서로 반응</button>
+      <button type="button" id="relayBtn" class="tool-pill" title="Claude → Gemini → ChatGPT 순서로 앞선 답변을 이어받아 토론합니다">🔄 릴레이</button>
+      <button type="button" id="summaryBtn" class="tool-pill" title="지금까지 단톡방 대화를 한 번에 요약 정리합니다">📋 정리</button>
+      <button type="button" id="copyAllBtn" class="tool-pill" title="전체 대화 기록을 클립보드에 복사합니다">📄 복사</button>
+    </section>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <footer class="composer-wrap">
+      <div id="replyBar" class="reply-bar" hidden>
+        <div class="reply-bar-body">
+          <strong id="replySender"></strong>
+          <span id="replyPreview"></span>
+        </div>
+        <button type="button" id="cancelReplyBtn" class="reply-cancel" aria-label="답장 취소">✕</button>
+      </div>
+
+      <div id="mentionMenu" class="mention-menu" role="listbox" hidden></div>
+
+      <div class="composer-row">
+        <textarea
+          id="composer"
+          rows="1"
+          placeholder="메시지 입력… (@claude, @gemini, @gpt 멘션 가능 · Enter 전송)"
+          aria-label="메시지 입력"
+        ></textarea>
+        <button type="button" id="sendBtn" class="send-btn" aria-label="전송">전송</button>
+        <button type="button" id="stopBtn" class="stop-btn" hidden aria-label="중지">■ 중지</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>
